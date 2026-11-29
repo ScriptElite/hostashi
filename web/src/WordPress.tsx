@@ -6,12 +6,15 @@ import { currentLang } from "./i18n";
 import type { Site } from "./sites";
 import { Button, Card, Field, Notice } from "./ui";
 import {
+  dismissWordPressRewrite,
   getWordPress,
+  retryWordPressRewrite,
   installWordPress,
   reinstallWordPress,
   wordPressMessage,
   wpLocales,
   type WordPressInput,
+  type WordPressRewrite,
   type WordPressStart,
   type WordPressStatus,
 } from "./wordpress";
@@ -47,6 +50,13 @@ export function WordPressCard({ site }: { site: Site }) {
   }, [load]);
 
   const running = status?.state === "running";
+  // A due rewrite after a domain change is followed like a run.
+  const rewriting = !!status?.rewrite && !status.rewrite.error;
+  useEffect(() => {
+    if (!rewriting) return;
+    const t = setInterval(() => void load(), pollMs);
+    return () => clearInterval(t);
+  }, [rewriting, load]);
   useEffect(() => {
     if (!running) return;
     const t = setInterval(() => void load(), pollMs);
@@ -96,6 +106,7 @@ export function WordPressCard({ site }: { site: Site }) {
             <Trans i18nKey="sites.wordpress.loginAt" values={{ url }} components={{ a: <a href={url + "/wp-admin/"} target="_blank" rel="noreferrer noopener" /> }} />
           </Notice>
         )}
+        {finished && status.installed && status.rewrite && <RewriteNotice site={site.name} rewrite={status.rewrite} reload={load} />}
         {status.state === "failed" && (
           <Notice tone="err" title={status.error ? t("sites.wordpress.failedWith", { error: status.error }) : t("sites.wordpress.failed")}>
             {t("sites.wordpress.dbStays")}
@@ -129,6 +140,70 @@ export function WordPressCard({ site }: { site: Site }) {
       {finished && status.installed && status.cron && <WordPressCronCard site={site} cron={status.cron} reload={load} />}
       {finished && status.installed && <WordPressOverviewCard site={site.name} />}
     </>
+  );
+}
+
+// RewriteNotice shows the rewrite of WordPress's addresses after a domain
+// change (ADR-0080): while it runs, and after it failed with the dump to
+// restore.
+function RewriteNotice({ site, rewrite, reload }: { site: string; rewrite: WordPressRewrite; reload: () => Promise<void> }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const act = async (f: () => Promise<void>) => {
+    setBusy(true);
+    setError("");
+    try {
+      await f();
+      await reload();
+    } catch (err) {
+      setError(wordPressMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!rewrite.error) {
+    return (
+      <Notice tone="info" title={t("sites.wordpress.rewrite.running")}>
+        <Trans i18nKey="sites.wordpress.rewrite.runningText" values={{ from: rewrite.from, url: rewrite.url }} components={{ code1: <code />, code2: <code /> }} />
+      </Notice>
+    );
+  }
+
+  return (
+    <Notice tone="warn" title={t("sites.wordpress.rewrite.failed")}>
+      <div className="ui-stack">
+        <p className="ui-flush">{t("sites.wordpress.rewrite.failedText")}</p>
+        <dl className="ui-facts ui-flush">
+          <dt>{t("sites.wordpress.rewrite.from")}</dt>
+          <dd className="ui-mono">{rewrite.from}</dd>
+          <dt>{t("sites.wordpress.rewrite.to")}</dt>
+          <dd className="ui-mono">{rewrite.url}</dd>
+          {rewrite.dump && (
+            <>
+              <dt>{t("sites.wordpress.rewrite.dumpLabel")}</dt>
+              <dd className="ui-mono">{rewrite.dump}</dd>
+            </>
+          )}
+        </dl>
+        <div className="ui-stack-tight">
+          <strong>{t("sites.wordpress.rewrite.said")}</strong>
+          <pre className="ui-code ui-flush">{rewrite.error}</pre>
+        </div>
+        {rewrite.dump && <p className="ui-hint ui-flush">{t("sites.wordpress.rewrite.dump")}</p>}
+        {error && <span role="alert">{error}</span>}
+        <div className="ui-row">
+          <Button disabled={busy} onClick={() => void act(() => retryWordPressRewrite(site))}>
+            {t("sites.wordpress.rewrite.retry")}
+          </Button>
+          <Button disabled={busy} onClick={() => void act(() => dismissWordPressRewrite(site))}>
+            {t("sites.wordpress.rewrite.dismiss")}
+          </Button>
+        </div>
+      </div>
+    </Notice>
   );
 }
 
