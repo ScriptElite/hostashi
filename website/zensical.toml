@@ -99,6 +99,9 @@ nav = [
     { "Maintainers" = [
       { "Releases" = "docs/Releases.md" },
     ] },
+    { "Index" = [
+      { "Topics" = "docs/tags.md" },
+    ] },
   ] },
 ]
 
@@ -116,12 +119,17 @@ features = [
   "navigation.footer",
   "navigation.indexes",
   "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.instant.preview",
+  "navigation.instant.progress",
   "navigation.path",
   "navigation.sections",
   "navigation.tabs",
   "navigation.top",
   "navigation.tracking",
   "search.highlight",
+  "toc.follow",
+  "content.tooltips",
 ]
 
 [[project.theme.palette]]
@@ -152,8 +160,30 @@ pymdownx.details = {}
 pymdownx.highlight = {}
 pymdownx.inlinehilite = {}
 pymdownx.superfences = {}
+# Hover previews for every link from one docs page to another.
+"zensical.extensions.preview" = { sources.include = ["docs/*"], targets.include = ["docs/*"] }
+
+# Tags in the front matter of the docs pages; docs/tags.md lists them.
+[project.plugins.tags]
+
+# Compresses the PNG screenshots when the site is built.
+[project.plugins.optimize]
+
+# Minifies HTML, CSS and JavaScript, also inline, when the site is built.
+[project.plugins.minify]
+minify_html = true
+minify_js = true
+minify_css = true
+minify_inline_js = true
+minify_inline_css = true
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/maki-it/hostashi"
 name = "Source on GitHub"
+
+# Preview images for links shared in chats and social networks (og:image),
+# in the panel's dark colours.
+[project.plugins.social]
+cards_layout_options.background_color = "#0d1f1a"
+cards_layout_options.color = "#fdfcfa"
