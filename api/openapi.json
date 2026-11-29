@@ -2779,6 +2779,9 @@
           "release": {
             "type": "string"
           },
+          "releaseRemoved": {
+            "type": "boolean"
+          },
           "source": {
             "type": "string"
           },
@@ -2799,6 +2802,7 @@
           "kind",
           "message",
           "release",
+          "releaseRemoved",
           "source",
           "startedAt",
           "state"
