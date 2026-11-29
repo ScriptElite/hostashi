@@ -646,7 +646,6 @@
       "installedVersion": "Version",
       "update": "Update",
       "none": "Keins",
-      "autoUpdate": "Auto-Updates an",
       "noPlugins": "Keine Plugins.",
       "noThemes": "Keine Themes.",
       "skipped_one": "{{count}} Eintrag fehlt, weil WordPress ihn in unerwarteter Form gemeldet hat.",
@@ -662,7 +661,62 @@
       },
       "errors": {
         "wordpress_busy": "Gerade läuft ein anderer WordPress-Vorgang dieser Site. Versuch es erneut, wenn er fertig ist."
-      }
+      },
+      "autoUpdates": "Auto-Updates",
+      "on": "An",
+      "off": "Aus"
+    },
+    "updates": {
+      "core": "WordPress aktualisieren",
+      "all_one": "{{count}} aktualisieren",
+      "all_other": "Alle {{count}} aktualisieren",
+      "running": "Datenbank-Dump wird geschrieben, dann wird aktualisiert …",
+      "done_one": "{{count}} Eintrag aktualisiert.",
+      "done_other": "{{count}} Einträge aktualisiert.",
+      "someFailed_one": "{{failed}} von {{count}} Update fehlgeschlagen.",
+      "someFailed_other": "{{failed}} von {{count}} Updates fehlgeschlagen.",
+      "nothing": "Das Update hat nichts zum Aktualisieren gefunden.",
+      "itemFailed": "nicht aktualisiert: {{error}}",
+      "failed": "Das Update ist fehlgeschlagen: {{error}}.",
+      "failedPlain": "Das Update ist fehlgeschlagen.",
+      "dumpWritten": "Vor dem Update wurde ein Dump der Datenbank geschrieben. Du findest ihn unter Datenbank-Dumps.",
+      "hint": "Jedes Update schreibt zuerst einen Dump der Datenbank der Site. Ohne diesen Dump wird nichts aktualisiert.",
+      "coreName": "WordPress"
+    },
+    "dumps": {
+      "title": "Datenbank-Dumps",
+      "time": "Geschrieben",
+      "size": "Größe",
+      "file": "Datei",
+      "actions": "Aktionen",
+      "restore": "Wiederherstellen",
+      "empty": "Noch keine Dumps. Das erste Update schreibt einen.",
+      "running": "Datenbank wird wiederhergestellt …",
+      "restored": "Datenbank wiederhergestellt. WordPress wurde neu gelesen.",
+      "failed": "Die Wiederherstellung ist fehlgeschlagen: {{error}}.",
+      "failedPlain": "Die Wiederherstellung ist fehlgeschlagen.",
+      "warnTitle": "Die ganze Datenbank wird ersetzt",
+      "warn": "Die Datenbank der Site geht auf ihren Stand von <time></time> zurück. Beiträge, Kommentare, Bestellungen und Einstellungen seitdem gehen verloren. Dateien, Plugins und Themes bleiben, wie sie jetzt sind.",
+      "confirm": "Tippe <phrase>{{name}}</phrase> zur Bestätigung",
+      "submit": "Datenbank wiederherstellen",
+      "hint_one": "Updates behalten den neuesten {{count}} Dump im Home der Site unter .hostashi/wordpress/dumps. Site-Backups enthalten sie.",
+      "hint_other": "Updates behalten die neuesten {{count}} Dumps im Home der Site unter .hostashi/wordpress/dumps. Site-Backups enthalten sie."
+    },
+    "select": {
+      "column": "Auswahl",
+      "all": "Alle {{what}} auswählen",
+      "one": "{{name}} auswählen",
+      "bar": "Ausgewählte {{what}}",
+      "count_one": "{{count}} ausgewählt",
+      "count_other": "{{count}} ausgewählt",
+      "update_one": "{{count}} aktualisieren",
+      "update_other": "{{count}} aktualisieren",
+      "autoOn": "Auto-Updates an",
+      "autoOff": "Auto-Updates aus",
+      "clear": "Auswahl aufheben",
+      "autoRunning": "Auto-Updates werden geändert …",
+      "autoFailed": "Die Auto-Updates konnten nicht geändert werden: {{error}}.",
+      "autoFailedPlain": "Die Auto-Updates konnten nicht geändert werden."
     }
   }
 }

@@ -94,12 +94,28 @@ export type WPOverview = {
   skipped?: number;
 };
 
+// What an update did to one item; core is named "wordpress".
+export type WPUpdateItem = {
+  kind: "core" | "plugin" | "theme";
+  name: string;
+  oldVersion?: string;
+  newVersion?: string;
+  error?: string;
+};
+
+export type WPUpdateResult = {
+  // The dump written before the update.
+  dump: string;
+  items: WPUpdateItem[];
+};
+
 export type WordPressTask = {
-  kind?: string;
+  kind?: "inspect" | "update" | "restore" | "auto-updates" | string;
   state: WordPressState;
   started?: string;
   error?: string;
   log?: string;
+  update?: WPUpdateResult;
 };
 
 export type WordPressOverviewStatus = {
@@ -117,4 +133,36 @@ export function getWordPressOverview(site: string): Promise<WordPressOverviewSta
 
 export function refreshWordPressOverview(site: string): Promise<WordPressTask> {
   return request<WordPressTask>("POST", path(site) + "/overview/refresh");
+}
+
+// What an update updates: plugins and themes by slug, or ["all"].
+export type WordPressUpdate = {
+  core?: boolean;
+  plugins?: string[];
+  themes?: string[];
+};
+
+// updateWordPress writes a dump of the site's database first, then
+// updates; the overview's task follows it.
+export function updateWordPress(site: string, u: WordPressUpdate): Promise<WordPressTask> {
+  return request<WordPressTask>("POST", path(site) + "/update", u);
+}
+
+// setWordPressAutoUpdates turns WordPress's own auto-updates of the
+// named plugins or themes on or off; the overview's task follows it.
+export function setWordPressAutoUpdates(site: string, a: { plugins?: string[]; themes?: string[]; enable: boolean }): Promise<WordPressTask> {
+  return request<WordPressTask>("POST", path(site) + "/auto-updates", a);
+}
+
+// A dump an update wrote, newest first.
+export type WPDump = { name: string; time: string; size: number };
+
+export async function listWordPressDumps(site: string): Promise<WPDump[]> {
+  return (await request<{ dumps: WPDump[] }>("GET", path(site) + "/dumps")).dumps;
+}
+
+// restoreWordPressDump loads a dump back into the site's database;
+// confirm is the site's name.
+export function restoreWordPressDump(site: string, dump: string, confirm: string): Promise<WordPressTask> {
+  return request<WordPressTask>("POST", path(site) + "/dumps/" + encodeURIComponent(dump) + "/restore", { confirm });
 }
