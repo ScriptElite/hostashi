@@ -7,7 +7,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/maki-it/hostashi/internal/dbserver"
 )
@@ -37,7 +39,7 @@ func TestValidate(t *testing.T) {
 		"port zero":            func(r *Repo) { r.Repository = "sftp://u1@host:0/x" },
 		"port too large":       func(r *Repo) { r.Repository = "sftp://u1@host:70000/x" },
 		"option as user":       func(r *Repo) { r.Repository = "sftp://-oProxyCommand=x@host:23/x" },
-		"other backend":        func(r *Repo) { r.Repository = "s3:https://example.com/bucket" },
+		"other backend":        func(r *Repo) { r.Repository = "b2:bucket:path" },
 		"rclone":               func(r *Repo) { r.Repository = "rclone:remote:path" },
 		"relative local":       func(r *Repo) { r.Repository = "repo" },
 		"local dotdot":         func(r *Repo) { r.Repository = "/srv/../etc" },
@@ -175,6 +177,21 @@ func TestRestic(t *testing.T) {
 		}
 	}
 
+	// An S3 bucket behind HTTPS with an own CA (ADR-0081); CI runs Garage.
+	if url := os.Getenv("HOSTASHI_TEST_RESTIC_S3"); url != "" {
+		secret := filepath.Join(dir, "s3-secret")
+		if err := os.WriteFile(secret, []byte(os.Getenv("HOSTASHI_TEST_RESTIC_S3_SECRET")), 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		repos["s3"] = &Repo{
+			Repository: url, PasswordFile: pw, CacheDir: filepath.Join(dir, "cache-s3"), Host: "test-host",
+			S3KeyID: os.Getenv("HOSTASHI_TEST_RESTIC_S3_KEY"), S3SecretFile: secret,
+			S3Region: os.Getenv("HOSTASHI_TEST_RESTIC_S3_REGION"), S3BucketLookup: "path",
+			CACert: os.Getenv("HOSTASHI_TEST_RESTIC_S3_CA"),
+		}
+	}
+
 	src := filepath.Join(dir, "site")
 	if err := os.MkdirAll(filepath.Join(src, "htdocs"), 0o755); err != nil {
 		t.Fatal(err)
@@ -265,6 +282,33 @@ func TestRestic(t *testing.T) {
 			if _, err := wrong.Snapshots(ctx, []string{"site:blog"}); !errors.Is(err, ErrWrongPassword) {
 				t.Fatalf("wrong password: got %v", err)
 			}
+		})
+	}
+
+	if r, ok := repos["s3"]; ok {
+		t.Run("s3 failures", func(t *testing.T) {
+			// Without the own CA, TLS verification fails; it is never skipped.
+			// restic retries for minutes, so each case gets a short limit;
+			// the error then carries restic's last retry message.
+			noCA := *r
+			noCA.CACert = ""
+			noCA.Timeout = 20 * time.Second
+
+			if _, err := noCA.Snapshots(ctx, nil); err == nil || errors.Is(err, ErrNoRepository) || !strings.Contains(err.Error(), "x509") {
+				t.Fatalf("without the CA: got %v, want a TLS error", err)
+			}
+
+			badSecret := *r
+			badSecret.S3SecretFile = filepath.Join(dir, "s3-wrong")
+			badSecret.Timeout = 20 * time.Second
+			_ = os.WriteFile(badSecret.S3SecretFile, []byte("wrong-secret"), 0o600)
+
+			_, err := badSecret.Snapshots(ctx, nil)
+			if err == nil || errors.Is(err, ErrNoRepository) {
+				t.Fatalf("wrong secret: got %v, want an access error", err)
+			}
+
+			t.Logf("wrong secret: %v", err)
 		})
 	}
 
