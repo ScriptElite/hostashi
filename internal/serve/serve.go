@@ -270,6 +270,7 @@ func handler(cfg Config, deps Deps) (http.Handler, *routeMux) {
 			registerProfiles(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
 			registerWordPress(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
 			registerClones(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
+			registerMoves(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
 			registerRealIP(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
 			registerAccess(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
 			registerPageCache(mux, authn{svc: deps.Auth, fail: newFail(log)}, deps.Sites, log)
@@ -634,6 +635,7 @@ func Run(ctx context.Context, cfg Config) error {
 	deps.Sites.EnableWordPress(hosting.RPCAgent{C: client})
 	deps.Sites.EnableWordPressTasks(hosting.RPCAgent{C: client})
 	deps.Sites.EnableClones(hosting.RPCAgent{C: client})
+	deps.Sites.EnableMoves(hosting.RPCAgent{C: client})
 	deps.Sites.EnableScans(hosting.RPCAgent{C: client})
 
 	deps.Sites.ObserveApply(m.WebApplied)
@@ -669,6 +671,15 @@ func Run(ctx context.Context, cfg Config) error {
 
 	go deps.Sites.RunDeploys(ctx)
 	go deps.Sites.RunClones(ctx)
+
+	// A failed move between pools is emailed to the admins (ADR-0082).
+	deps.Sites.ObserveFailedMoves(func(ctx context.Context, site string, mv store.SiteMove) {
+		if _, err := notifier.Notify(ctx, notify.MoveFailed(site, mv)); err != nil {
+			cfg.Log.WarnContext(ctx, "notify failed move", "site", site, "err", err)
+		}
+	})
+
+	go deps.Sites.RunMoves(ctx)
 	go deps.Sites.RunWordPressRewrites(ctx)
 
 	// Malware scans run one at a time; new findings are emailed
