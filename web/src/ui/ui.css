@@ -1300,6 +1300,10 @@ html:has(.ui-files) {
   margin-left: var(--space-2);
   font-size: 13px;
 }
+/* A target that opens keeps the weight of one that does not */
+.ui-files-target .ui-link-btn {
+  font-weight: 400;
+}
 .ui-files-name svg {
   flex: none;
   color: var(--muted);
