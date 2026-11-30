@@ -99,5 +99,16 @@
     "forbidden": "Only administrators can manage pages.",
     "not_found": "This site does not exist any more. Reload the page.",
     "site_busy": "The site is being created or deleted. Reload the page in a moment."
+  },
+  "default": "Default",
+  "defaultChoice": "{{name}} (default)",
+  "defaults": {
+    "notDefault": "Make this page the one chosen in advance for new choices. Sites and domains that already show a page keep it.",
+    "button": "Make default",
+    "done": "“{{name}}” is now the default {{kind}} page."
+  },
+  "kindsLower": {
+    "maintenance": "maintenance",
+    "parking": "parking"
   }
 }

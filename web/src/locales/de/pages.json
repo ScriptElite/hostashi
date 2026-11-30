@@ -99,5 +99,16 @@
     "forbidden": "Nur Admins können Seiten verwalten.",
     "not_found": "Diese Site gibt es nicht mehr. Lade die Seite neu.",
     "site_busy": "Die Site wird gerade angelegt oder gelöscht. Lade die Seite gleich neu."
+  },
+  "default": "Standard",
+  "defaultChoice": "{{name}} (Standard)",
+  "defaults": {
+    "notDefault": "Diese Seite wird dann bei neuen Auswahlen vorausgewählt. Sites und Domains, die schon eine Seite zeigen, behalten sie.",
+    "button": "Als Standard festlegen",
+    "done": "„{{name}}“ ist jetzt die Standard-{{kind}}seite."
+  },
+  "kindsLower": {
+    "maintenance": "Wartungs",
+    "parking": "Park"
   }
 }
