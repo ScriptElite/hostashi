@@ -2,7 +2,7 @@
 tags:
   - Datenbanken
   - Monitoring
-source_hash: 25ab4fe73523
+source_hash: 3bbde144992c
 ---
 
 # Datenbank-Limits
@@ -35,6 +35,8 @@ Die Größe ist **nur eine Warnung**. Nichts hindert eine Datenbank daran, darü
 - im Tab **Betrieb › Limits** der Site, ab 80 Prozent,
 - auf der Seite **Zustand**, Prüfung *Datenbankgröße*: eine Warnung ab 80 Prozent und ein Fehler ab 95 Prozent,
 - per E-Mail ab 90 Prozent, in der Kategorie *Speicherplatz* der [E-Mail-Benachrichtigungen](Email-notifications.md), höchstens einmal am Tag.
+
+Das sind die Standardwerte. Admins ändern sie unter [System › Panel](System-settings.md#site-disk-warnings) oder schalten die Warnungen dort aus; sie gelten für Speicherplatz und Datenbanken gleichermaßen.
 
 Kommt die Warnung, such nach Daten, die die Site nicht mehr braucht (alte Logs, Sitzungen, Beitragsrevisionen, zwischengespeicherte Daten in Tabellen), oder erhöhe die Schwelle, wenn die Disk des Servers Platz hat. Datenbanken liegen in `/var/lib/mysql` und zählen nicht zum Speicherplatz der Site.
 
