@@ -1,7 +1,7 @@
 ---
 tags:
   - Sites
-source_hash: d599d0b67aa8
+source_hash: b8a07889c929
 ---
 
 # Sites
@@ -26,6 +26,8 @@ Eine Site ist alles, was für eine Gruppe von Domains antwortet: die Webserver-K
 | **Weiterleitung** | jede Adresse auf eine andere umleiten, zum Beispiel eine alte Domain auf die neue | nein |
 
 Eine Site ohne Linux-Benutzer hat keine Dateien, Cron-Jobs, keinen SSH-Zugang und keine Limits. [Site-Typen](Site-types.md) beschreibt jeden Typ und wie du ihn später änderst.
+
+Um nur die Sites eines Typs zu sehen, wähle ihn im Typ-Filter über der Liste. Bei PHP, Node.js und Python bietet er auch jede genutzte Version an, zum Beispiel **PHP 8.4**. Unter **Server → Runtimes** führt die Zahl der Sites neben einer Version zur Liste mit diesem Filter. Der Filter steht in der Adresse, du kannst ihn also als Lesezeichen speichern.
 
 ## Site anlegen {#create-a-site}
 
