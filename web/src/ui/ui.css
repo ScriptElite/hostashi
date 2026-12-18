@@ -2607,6 +2607,12 @@ html:has(.ui-files) {
   position: absolute;
   inset: 0;
 }
+/* The select box of a bulk action (ADR-0100) stays clickable above the
+   link that covers the row. */
+.ui-table tr:has(.ui-row-link) td:has(> .ui-check-cell) {
+  position: relative;
+  z-index: 1;
+}
 .ui-row-tight {
   gap: var(--space-1);
 }
@@ -3599,6 +3605,16 @@ html:has(.ui-files) {
   background: var(--sunken);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+/* The select boxes of a bulk action are a little smaller. */
+.ui-check-cell.ui-bulk-select input {
+  width: 16px;
+  height: 16px;
+}
+/* The button that shows the select boxes sits at the end of the filters. */
+.ui-filters > .ui-select-toggle {
+  align-self: center;
+  margin-left: auto;
 }
 .ui-bulk {
   padding: var(--space-4);
