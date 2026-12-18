@@ -798,6 +798,15 @@
           "kind": {
             "type": "string"
           },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/BackupRestorePart"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "replace": {
             "type": "boolean"
           },
@@ -834,6 +843,49 @@
           "site",
           "snapshot",
           "state"
+        ],
+        "type": "object"
+      },
+      "BackupRestorePart": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "database": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "dumpFile": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "restored": {
+            "type": "boolean"
+          },
+          "safetySnapshot": {
+            "type": "string"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "snapshot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bytes",
+          "dir",
+          "files",
+          "kind",
+          "snapshot"
         ],
         "type": "object"
       },
@@ -1083,8 +1135,14 @@
       "BackupSnapshot": {
         "additionalProperties": false,
         "properties": {
+          "backup": {
+            "type": "string"
+          },
           "bytes": {
             "type": "integer"
+          },
+          "copyOnly": {
+            "type": "boolean"
           },
           "database": {
             "type": "string"
@@ -3026,6 +3084,15 @@
       "DeletedRestoreRequest": {
         "additionalProperties": false,
         "properties": {
+          "include": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "target": {
             "type": "string"
           }
@@ -8619,6 +8686,9 @@
           "database": {
             "type": "string"
           },
+          "dump": {
+            "type": "string"
+          },
           "replace": {
             "type": "boolean"
           }
@@ -8628,6 +8698,15 @@
       "RestoreRequest": {
         "additionalProperties": false,
         "properties": {
+          "include": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "replace": {
             "type": "boolean"
           }

@@ -350,7 +350,8 @@ func (a *Agent) Status() (agentapi.BackupStatus, error) {
 }
 
 // Snapshots returns the snapshots of a site (or of the panel for "") as
-// the last run found them, newest first.
+// the last run found them, newest first. A site's snapshots carry the
+// backup they belong to (ADR-0008 addendum 2).
 func (a *Agent) Snapshots(site string) ([]agentapi.BackupSnapshot, error) {
 	all, err := ReadSnapshots(a.statusDir(), owner())
 	if err != nil {
@@ -362,6 +363,28 @@ func (a *Agent) Snapshots(site string) ([]agentapi.BackupSnapshot, error) {
 	for _, s := range all {
 		if s.Site == site {
 			out = append(out, agentapi.BackupSnapshot{ID: s.ID, Time: s.Time, Kind: s.Kind, Database: s.Database, Bytes: s.Bytes, Files: s.Files, Reason: s.Reason})
+		}
+	}
+
+	if site != "" {
+		agentapi.GroupBackups(out)
+
+		// Only a database of the site on this server's MariaDB can be
+		// restored in place (ADR-0008 addendum 1, question 3).
+		local := map[string]bool{}
+
+		if sites, err := Sites(a.stateDir(), owner()); err == nil {
+			for _, s := range sites {
+				if s.Name == site {
+					for _, d := range s.Databases {
+						local[d] = true
+					}
+				}
+			}
+		}
+
+		for i := range out {
+			out[i].CopyOnly = out[i].Kind == KindDB && !local[out[i].Database]
 		}
 	}
 

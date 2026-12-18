@@ -175,13 +175,56 @@ const shots = [
     },
   },
   {
+    name: "site-restore-menu",
+    hash: "#/sites/blog",
+    ready: "text=/Actions|Aktionen/",
+    answers: userAnswers,
+    act: async (page) => {
+      await page.getByRole("button", { name: /^(Actions|Aktionen)/ }).click();
+      await page.getByRole("menuitem", { name: /^(Restore backup…|Backup wiederherstellen…)$/ }).waitFor();
+    },
+  },
+  {
+    name: "backups-restore-steps-user",
+    hash: "#/backups?site=blog",
+    ready: "table",
+    answers: {
+      ...userAnswers,
+      "**/api/v1/sites/blog/backups/snap1abcd/restore": { id: "0123456789abcdef", site: "blog", snapshot: "snap1abcd", kind: "files", dir: "restore-x", state: "queued", files: 0, bytes: 0, replace: true },
+      // The safety backups are taken; the files are being swapped in.
+      "**/api/v1/backups/restores/0123456789abcdef": {
+        id: "0123456789abcdef",
+        site: "blog",
+        snapshot: "snap1abcd",
+        kind: "files",
+        dir: "restore-x",
+        state: "running",
+        files: 0,
+        bytes: 0,
+        replace: true,
+        parts: [
+          { snapshot: "snap1abcd", kind: "files", dir: "restore-x", files: 2397, bytes: 178600000, safetySnapshot: "5afe7e2c" + "0".repeat(56) },
+          { snapshot: "dbsnap1abc", kind: "db", database: "blog_wp", dir: "restore-x-db", dumpFile: "blog_wp.sql", files: 1, bytes: 24500000, safetySnapshot: "5afedb00" + "0".repeat(56), restored: true },
+        ],
+      },
+    },
+    act: async (page) => {
+      await page.getByRole("button", { name: /^(Restore the backup of|Backup vom)/ }).nth(1).click();
+      await page.getByRole("radio", { name: /Replace the live site|Live-Site ersetzen/ }).check();
+      await page.getByRole("textbox", { name: /to confirm|zur Bestätigung/i }).fill("blog");
+      await page.getByRole("button", { name: /^(Replace now|Jetzt ersetzen)$/ }).click();
+      await page.locator(".ui-step-running").waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+  },
+  {
     name: "backups-restore-in-place-user",
     hash: "#/backups?site=blog",
     ready: "table",
     height: 1100,
     answers: userAnswers,
     act: async (page) => {
-      await page.getByRole("button", { name: /^(Restore files of|Dateien vom)/ }).nth(1).click();
+      await page.getByRole("button", { name: /^(Restore the backup of|Backup vom)/ }).nth(1).click();
       await page.getByRole("radio", { name: /Replace the live site|Live-Site ersetzen/ }).check();
       await page.getByRole("textbox", { name: /to confirm|zur Bestätigung/i }).fill("blog");
       await page.getByRole("radio", { name: /Replace the live site|Live-Site ersetzen/ }).evaluate((h) => h.closest("form").scrollIntoView({ block: "center" }));
@@ -196,11 +239,14 @@ const shots = [
       ...userAnswers,
       "**/api/v1/sites/blog/backups": {
         snapshots: [
-          { id: "5afe7e2c" + "0".repeat(56), time: "2026-11-22T15:58:00Z", kind: "files", bytes: 181_200_000, files: 2405, reason: "pre-restore" },
-          { id: "snap0abcd", time: "2026-11-22T03:12:00Z", kind: "files", bytes: 180_000_000, files: 2400 },
-          { id: "dbsnap0abc", time: "2026-11-22T03:12:00Z", kind: "db", database: "blog_wp", bytes: 24_600_000, files: 1 },
-          { id: "snap1abcd", time: "2026-11-21T03:12:00Z", kind: "files", bytes: 178_600_000, files: 2397 },
-          { id: "snap2abcd", time: "2026-11-20T03:12:00Z", kind: "files", bytes: 177_200_000, files: 2394 },
+          { id: "5afedb00" + "0".repeat(56), time: "2026-11-22T15:59:00Z", kind: "db", database: "blog_wp", bytes: 24_700_000, files: 1, reason: "pre-restore", backup: "5afe7e2c" + "0".repeat(56) },
+          { id: "5afe7e2c" + "0".repeat(56), time: "2026-11-22T15:58:00Z", kind: "files", bytes: 181_200_000, files: 2405, reason: "pre-restore", backup: "5afe7e2c" + "0".repeat(56) },
+          { id: "dbsnap0abc", time: "2026-11-22T03:13:00Z", kind: "db", database: "blog_wp", bytes: 24_600_000, files: 1, backup: "snap0abcd" },
+          { id: "snap0abcd", time: "2026-11-22T03:12:00Z", kind: "files", bytes: 180_000_000, files: 2400, backup: "snap0abcd" },
+          { id: "dbsnap1abc", time: "2026-11-21T03:13:00Z", kind: "db", database: "blog_wp", bytes: 24_500_000, files: 1, backup: "snap1abcd" },
+          { id: "snap1abcd", time: "2026-11-21T03:12:00Z", kind: "files", bytes: 178_600_000, files: 2397, backup: "snap1abcd" },
+          { id: "dbsnap2abc", time: "2026-11-20T03:13:00Z", kind: "db", database: "blog_wp", bytes: 24_400_000, files: 1, backup: "snap2abcd" },
+          { id: "snap2abcd", time: "2026-11-20T03:12:00Z", kind: "files", bytes: 177_200_000, files: 2394, backup: "snap2abcd" },
         ],
         state: { ready: true, running: false, overdue: false, intervalHours: 24, lastRun: { at: "2026-11-22T03:12:00Z", ok: true } },
       },
@@ -212,18 +258,24 @@ const shots = [
         kind: "files",
         dir: "restore-x",
         state: "done",
-        files: 2397,
-        bytes: 178600000,
+        files: 2398,
+        bytes: 203100000,
         replace: true,
         safetySnapshot: "5afe7e2c" + "0".repeat(56),
+        parts: [
+          { snapshot: "snap1abcd", kind: "files", dir: "restore-x", files: 2397, bytes: 178600000, safetySnapshot: "5afe7e2c" + "0".repeat(56) },
+          { snapshot: "dbsnap1abc", kind: "db", database: "blog_wp", dir: "restore-x-db", dumpFile: "blog_wp.sql", files: 1, bytes: 24500000, safetySnapshot: "5afedb00" + "0".repeat(56) },
+        ],
       },
+      "**/api/v1/backups/restores/0123456789abcdef/import": { id: "fedcba9876543210", database: "blog_wp", state: "running" },
+      "**/api/v1/backups/imports/fedcba9876543210": { id: "fedcba9876543210", database: "blog_wp", state: "done" },
     },
     act: async (page) => {
-      await page.getByRole("button", { name: /^(Restore files of|Dateien vom)/ }).nth(2).click();
+      await page.getByRole("button", { name: /^(Restore the backup of|Backup vom)/ }).nth(2).click();
       await page.getByRole("radio", { name: /Replace the live site|Live-Site ersetzen/ }).check();
       await page.getByRole("textbox", { name: /to confirm|zur Bestätigung/i }).fill("blog");
       await page.getByRole("button", { name: /^(Replace now|Jetzt ersetzen)$/ }).click();
-      await page.getByText(/are replaced|sind durch das Backup/).waitFor();
+      await page.getByText(/replaced by the backup|durch das Backup vom/).waitFor();
     },
   },
   { name: "overview-agency", hash: "#/", ready: "text=/Your sites|Deine Sites/", full: true, answers: agencyOverview },
@@ -1017,7 +1069,7 @@ const shots = [
     },
   },
   { name: "databases", hash: "#/databases", ready: "table" },
-  { name: "backups", hash: "#/backups", ready: "text=Snapshots" },
+  { name: "backups", hash: "#/backups", ready: "table" },
   { name: "backups-deleted", hash: "#/backups?deleted=oldshop", ready: "text=Restore into" },
   {
     // Excluding a site (ADR-0084): the confirmation, then an excluded site.

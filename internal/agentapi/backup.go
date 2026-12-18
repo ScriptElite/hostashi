@@ -580,6 +580,14 @@ type BackupSnapshot struct {
 	// Reason is "pre-restore" for the safety snapshot a restore in place
 	// takes first, empty for scheduled and on-demand backups.
 	Reason string `json:"reason,omitempty"`
+	// Backup is the id of the first snapshot of the backup this snapshot
+	// belongs to: the site's files and its databases of one run form one
+	// backup (ADR-0008 addendum 2). Set by GroupBackups.
+	Backup string `json:"backup,omitempty"`
+	// CopyOnly: this database snapshot cannot be restored in place,
+	// because the database is on another server or no longer the site's
+	// (ADR-0008 addendum 1, question 3).
+	CopyOnly bool `json:"copyOnly,omitempty"`
 }
 
 // BackupSitesRequest asks for every site name that has snapshots.
@@ -698,7 +706,14 @@ type BackupRestoreRequest struct {
 	// RestoreKeptDirs; a dump is only extracted, and the panel imports it
 	// over the live database afterwards. Not for a deleted site's snapshot.
 	Replace bool `json:"replace,omitempty"`
+	// Include are further snapshots of the same backup to restore with
+	// Snapshot (ADR-0008 addendum 2): at most one files snapshot in all,
+	// and the site's databases.
+	Include []string `json:"include,omitempty"`
 }
+
+// MaxRestoreParts is the most snapshots one restore takes.
+const MaxRestoreParts = 32
 
 // Validate checks the site names and the id's form.
 func (r BackupRestoreRequest) Validate() error {
@@ -720,6 +735,24 @@ func (r BackupRestoreRequest) Validate() error {
 		return errors.New("replace: only into the snapshot's own site")
 	}
 
+	if len(r.Include) >= MaxRestoreParts {
+		return fmt.Errorf("include: at most %d snapshots", MaxRestoreParts-1)
+	}
+
+	seen := map[string]bool{r.Snapshot: true}
+
+	for _, id := range r.Include {
+		if !snapshotIDRe.MatchString(id) {
+			return errors.New("include: each must be the full id of 64 hex digits")
+		}
+
+		if seen[id] {
+			return errors.New("include: a snapshot is named twice")
+		}
+
+		seen[id] = true
+	}
+
 	return nil
 }
 
@@ -736,6 +769,10 @@ var (
 // ReplaceExternalMessage is the fixed message of a refused restore in
 // place of a database on an external server.
 const ReplaceExternalMessage = "a database on an external server is restored as a copy only"
+
+// NotOneBackupMessage is the fixed message of a refused restore of
+// snapshots that are not of one backup (ADR-0008 addendum 2).
+const NotOneBackupMessage = "the snapshots are not of one backup"
 
 // RestoreSafetyTag marks the snapshot a restore in place takes before it
 // replaces anything. As an extra tag it puts the snapshot into a retention
@@ -780,6 +817,42 @@ type BackupRestore struct {
 	// files; they are left out.
 	Skipped int64  `json:"skipped,omitempty"`
 	Error   string `json:"error,omitempty"`
+	// Parts are the snapshots of the restore (ADR-0008 addendum 2): the
+	// files first, then the databases, each with its progress while the
+	// restore runs. The fields above describe the first part, apart from
+	// Files, Bytes and Skipped, which count all of them. Empty in records
+	// made before the addendum.
+	Parts []BackupRestorePart `json:"parts,omitempty"`
+}
+
+// BackupRestorePart is one snapshot of a restore of several.
+type BackupRestorePart struct {
+	Snapshot string `json:"snapshot"`
+	Kind     string `json:"kind"` // files or db
+	Database string `json:"database,omitempty"`
+	// Dir is where this part went, relative to the site's home.
+	Dir            string `json:"dir"`
+	DumpFile       string `json:"dumpFile,omitempty"`
+	SafetySnapshot string `json:"safetySnapshot,omitempty"`
+	Files          int64  `json:"files"`
+	Bytes          int64  `json:"bytes"`
+	Skipped        int64  `json:"skipped,omitempty"`
+	// Restored: the part is written; for files in place, also swapped
+	// into the home.
+	Restored bool `json:"restored,omitempty"`
+}
+
+// RestoreParts returns the parts of r: Parts, or for a restore of one
+// snapshot that snapshot as the only part.
+func (r BackupRestore) RestoreParts() []BackupRestorePart {
+	if len(r.Parts) > 0 {
+		return r.Parts
+	}
+
+	return []BackupRestorePart{{
+		Snapshot: r.Snapshot, Kind: r.Kind, Database: r.Database, Dir: r.Dir, DumpFile: r.DumpFile,
+		SafetySnapshot: r.SafetySnapshot, Files: r.Files, Bytes: r.Bytes, Skipped: r.Skipped,
+	}}
 }
 
 // BackupRestoreGetRequest asks for one restore.
