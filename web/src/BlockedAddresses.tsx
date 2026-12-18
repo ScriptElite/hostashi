@@ -15,7 +15,7 @@ import {
   type BlockedAddress,
   type Fail2banStatus,
 } from "./fail2ban";
-import { Badge, Button, Card, IconButton, Notice, RelTime, RowActions, Table, type Column } from "./ui";
+import { Badge, Button, Card, IconButton, ListBulk, Notice, RelTime, RowActions, selectColumn, SelectToggle, Table, useSelectMode, type Column } from "./ui";
 
 const typingDelay = 300;
 
@@ -55,6 +55,9 @@ export function BlockedAddressesCard({ query, onQuery, refresh = 0 }: Props) {
   // typed follows the input at once; the filter follows after a pause.
   const [typed, setTyped] = useState(filter.address);
   const [reload, setReload] = useState(0);
+  // Bulk unblock (ADR-0100): the select boxes show after "Select"; the
+  // header box selects the addresses of the page shown.
+  const mode = useSelectMode((st?.addresses ?? []).map((b) => b.address));
 
   const set = useCallback(
     (changes: Partial<Record<"jail" | "address" | "page", string>>) => {
@@ -201,6 +204,21 @@ export function BlockedAddressesCard({ query, onQuery, refresh = 0 }: Props) {
       </div>
       {st && (
         <>
+          {/* Right above the table, as in the other lists. */}
+          <div className="ui-card-body ui-bulk-slot ui-stack">
+            <ListBulk
+              label={t("server.blocked.bulk.bar")}
+              picked={st.addresses.filter((b) => mode.sel.has(b.address))}
+              rowKey={(b) => b.address}
+              rowLabel={(b) => b.address}
+              actions={[{ id: "unblock", label: t("server.blocked.bulk.unblock"), primary: true, run: (b) => unban(b.address), note: <p className="ui-hint ui-flush">{t("server.blocked.bulk.unblockNote")}</p> }]}
+              errorText={fail2banMessage}
+              auditLink
+              onClear={mode.sel.clear}
+              onClose={mode.end}
+              onFinished={() => setReload((n) => n + 1)}
+            />
+          </div>
           <div className="ui-filters">
             <select
               className="ui-select"
@@ -235,11 +253,12 @@ export function BlockedAddressesCard({ query, onQuery, refresh = 0 }: Props) {
                 {t("server.blocked.clear")}
               </Button>
             )}
+            {st.addresses.length > 0 && <SelectToggle mode={mode} />}
           </div>
           <div aria-busy={loading}>
             <Table
               label={t("server.blocked.title")}
-              columns={columns}
+              columns={mode.active ? [selectColumn(mode.sel, st.addresses, (b) => b.address, { all: t("server.blocked.bulk.selectAll"), one: (b) => t("server.blocked.bulk.selectOne", { address: b.address }) }), ...columns] : columns}
               rows={st.addresses}
               rowKey={(b) => b.address}
               empty={filtered ? t("server.blocked.noMatch") : t("server.blocked.none")}
