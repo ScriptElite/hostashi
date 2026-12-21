@@ -121,6 +121,8 @@
       "deleteMany": "Delete {{count}} entries"
     },
     "name": "Name",
+    "copyTo": "Copy to",
+    "copyToHint": "Folder and name of the copy. ~/ is the site's home; a name alone stays in this folder. Missing folders are created. If the path ends in /, the copy keeps its name.",
     "into": "Into the folder",
     "intoHint": "A path in the site's home, for example htdocs/old. Empty is the home itself.",
     "newHint": "A name, or a path like config/form.php: missing folders are created. ~/ starts at the site's home.",
@@ -140,6 +142,9 @@
     "copied": "Copied to {{where}}.",
     "copiedSkipped_one": "Copied to {{where}}. {{count}} special file was left out.",
     "copiedSkipped_other": "Copied to {{where}}. {{count}} special files were left out.",
+    "copiedAs": "Copied as {{name}}.",
+    "copiedAsSkipped_one": "Copied as {{name}}. {{count}} special file was left out.",
+    "copiedAsSkipped_other": "Copied as {{name}}. {{count}} special files were left out.",
     "chmod": "Mode set to {{mode}}.",
     "deletedOne": "{{name}} deleted.",
     "deletedMany": "{{count}} entries deleted.",
@@ -156,6 +161,7 @@
     "nameSlash": "The name must not contain “/”.",
     "pathParts": "Leave out empty parts, “.” and “..”.",
     "nameLong": "The name is longer than 255 bytes.",
+    "copySame": "Change the name or the folder: the original is already there.",
     "modeDigits": "Enter three or four octal digits, for example 644.",
     "modeSpecial": "setuid, setgid and the sticky bit cannot be set here."
   },
