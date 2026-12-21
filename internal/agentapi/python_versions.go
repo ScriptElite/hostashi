@@ -28,44 +28,44 @@ type PythonRelease struct {
 }
 
 // PythonReleases are the lines Hostashi installs, oldest first: every line
-// that has not ended. Checked on 2026-11-25 against
+// that has not ended. Checked on 2026-12-21 against
 // https://peps.python.org/api/release-cycle.json and the SHA256SUMS of
-// python-build-standalone release 20261124; the build provenance of each
+// python-build-standalone release 20261215; the build provenance of each
 // new archive was verified with Sigstore.
 var PythonReleases = []PythonRelease{
 	{
-		Line: "3.11", Version: "3.11.18", Tag: "20261124", End: "2027-10-31",
+		Line: "3.11", Version: "3.11.18", Tag: "20261215", End: "2027-10-31",
 		SHA256: map[string]string{
-			"x86_64":  "d873f435e58d396a18858d4f52a335f1abe8cea385cb9d411ec511f958249d54",
-			"aarch64": "564634e82b57d0b7bb98172594614a693a716bf2c5b33a66a2716c19ffb0233e",
+			"x86_64":  "5f30d27b1b62ad31d6a229d8da25a8d331fecde5ee64f8aef0ed53be0dadd0a3",
+			"aarch64": "d7724ebe89a9e37ebd1e973f618c691dc434dd588994b41847215689a2e3bba0",
 		},
 	},
 	{
-		Line: "3.12", Version: "3.12.16", Tag: "20261124", End: "2028-10-31",
+		Line: "3.12", Version: "3.12.16", Tag: "20261215", End: "2028-10-31",
 		SHA256: map[string]string{
-			"x86_64":  "7e1adaea26c959d13aa1120be1ae62a1ea1bb52adcb382679fffe9217e22adff",
-			"aarch64": "518e24b37e356775d82d5609cd9d48e27e211381a39ae416381ba696bf76c25c",
+			"x86_64":  "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad",
+			"aarch64": "377068f63325422b75679c9c1b3f9a73d5630ea545b289cfe4bc6b969dfd1c20",
 		},
 	},
 	{
-		Line: "3.13", Version: "3.13.18", Tag: "20261124", End: "2029-10-31",
+		Line: "3.13", Version: "3.13.18", Tag: "20261215", End: "2029-10-31",
 		SHA256: map[string]string{
-			"x86_64":  "b56ceb4fc1d8f0c49b7bd4dc91cd176bad7b86a88b9fc509bae6b10b3ee36692",
-			"aarch64": "300d388cef58ff23f101e1a41512dc51db9adae136b138c61af9ae1b1d9703a7",
+			"x86_64":  "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7",
+			"aarch64": "6ba18019c976442543df14609e3c8d32943a85dff417900cea3fc9290a61748d",
 		},
 	},
 	{
-		Line: "3.14", Version: "3.14.10", Tag: "20261124", End: "2030-10-31",
+		Line: "3.14", Version: "3.14.11", Tag: "20261215", End: "2030-10-31",
 		SHA256: map[string]string{
-			"x86_64":  "73ee0629c19e9f87077f318cd50d7e703137c274479ce8e8fd5723e75c86c9bc",
-			"aarch64": "2f5df923b202f9054b665c4b4c6ee3fc08bf1ec46cc640bb68ec52aecc658d30",
+			"x86_64":  "af8720bd1e0d71d84f3da6cbf0d8ac93fc1bc381e868f173c880a3f134bd0b19",
+			"aarch64": "0d5e1d3b73331d78d11d2d8653f20fb6efb1ac2fac62845cd7fdd87dc2da2758",
 		},
 	},
 	{
-		Line: "3.15", Version: "3.15.2", Tag: "20261124", End: "2031-10-31",
+		Line: "3.15", Version: "3.15.3", Tag: "20261215", End: "2031-10-31",
 		SHA256: map[string]string{
-			"x86_64":  "d94bcba1ca1c63f591fa63109c3eeaacc76ee6796844ac7bdf2ae10715646f05",
-			"aarch64": "dac9832fe240524c092015b99ed76fcef1a32a096d744fcb39eafa980d1a0ffa",
+			"x86_64":  "8b24d2ebd7326059c68fabc9101526523421fc54b3a56e89e77b113111677da5",
+			"aarch64": "f3cc37a6c2bc9e6e7b1dbae6c4b831a9c40721e06030b8421d0dc1669057e46d",
 		},
 	},
 }
