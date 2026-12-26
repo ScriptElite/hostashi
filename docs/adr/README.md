@@ -92,6 +92,7 @@ Full drafts for the decisions that need the project owner's input. The overview 
 | [0098](0098-configurable-site-disk-warnings.md) | Configurable site disk warnings | Accepted |
 | [0099](0099-notes-per-site.md) | Notes per site | Accepted |
 | [0100](0100-bulk-actions-in-lists.md) | Bulk actions in lists | Accepted |
+| [0102](0102-typo3-tab.md) | TYPO3 tab: version, caches and scheduler | Accepted |
 
 Only the project owner sets a status to `Accepted`.
 
