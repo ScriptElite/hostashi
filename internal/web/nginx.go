@@ -588,6 +588,27 @@ server {
         try_files $uri =404;
     }
 
+    # The operator's logo (ADR-0104), from the panel: one public image,
+    # without the visitor's cookies or other headers. The panel refuses a
+    # request without the client's address.
+    location = /brand/logo {
+        limit_except GET {
+            deny all;
+        }
+        proxy_pass http://unix:{{.N.PanelUpstream}}:/api/branding/logo$is_args$args;
+        proxy_http_version 1.1;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Referrer-Policy;
+        proxy_read_timeout 60s;
+    }
+
     location / {
         return 404;
     }
